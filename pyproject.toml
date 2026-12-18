@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "thesisplot"
+version = "1.0.0"
+description = "Consistent matplotlib/seaborn figure style for the thesis"
+requires-python = ">=3.9"
+dependencies = [
+    "matplotlib>=3.7",
+    "seaborn>=0.13",
+    "pandas",
+    "numpy",
+]
+
+[tool.setuptools]
+packages = ["thesisplot"]
+
+[tool.setuptools.package-data]
+thesisplot = ["*.mplstyle"]
