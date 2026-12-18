@@ -11,10 +11,13 @@ import warnings
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
 
-from . import palettes, plots, sizes
+from . import palettes, plots, sizes, stats
 from .io import save
-from .palettes import CONDITION_COLORS, OKABE_ITO, palette_for
-from .plots import rotate_xticklabels, strip_mean_sd
+from .stats import get_stars, holm, paired_analysis, statistical_analysis
+from .palettes import CONDITION_COLORS, OKABE_ITO, lighten, palette_for, shades
+from .plots import (add_brackets, dist_strip, heatmap, line_mean_sd, paired_lines,
+                    rotate_xticklabels, scatter_reg, stacked_bar,
+                    strip_mean_sd)
 from .sizes import FULL, HALF, QUARTER, THIRD, cm, figsize
 
 __version__ = "1.0.0"
@@ -35,6 +38,10 @@ def use():
 
 __all__ = [
     "use", "save", "figsize", "cm", "FULL", "HALF", "THIRD", "QUARTER",
-    "strip_mean_sd", "rotate_xticklabels", "palette_for",
+    "strip_mean_sd", "dist_strip", "paired_lines", "line_mean_sd", "heatmap",
+    "scatter_reg", "stacked_bar", "shades", "add_brackets",
+    "rotate_xticklabels", "palette_for",
+    "lighten",
     "CONDITION_COLORS", "OKABE_ITO", "palettes", "plots", "sizes",
+    "stats", "statistical_analysis", "paired_analysis", "holm", "get_stars",
 ]

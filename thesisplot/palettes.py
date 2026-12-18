@@ -40,6 +40,39 @@ SEQUENTIAL = "viridis"   # intensities, counts, expression
 DIVERGING = "vlag"       # fold changes, correlations; centre at 0
 
 
+def lighten(color, amount=0.5):
+    """Mix a colour with white. amount=0 -> unchanged, 1 -> white."""
+    from matplotlib.colors import to_rgb
+
+    r, g, b = to_rgb(color)
+    return (r + (1 - r) * amount, g + (1 - g) * amount, b + (1 - b) * amount)
+
+
+def darken(color, amount=0.5):
+    """Mix a colour with black. amount=0 -> unchanged, 1 -> black."""
+    from matplotlib.colors import to_rgb
+
+    return tuple(v * (1 - amount) for v in to_rgb(color))
+
+
+def shades(color, n, light=0.75, dark=0.45):
+    """n shades of one colour, from light (first) to dark (last).
+
+    Runs from `color` mixed with white (`light`) through the colour itself to
+    `color` mixed with black (`dark`). `color` may also be a condition name
+    from CONDITION_COLORS.
+    """
+    import numpy as np
+    from matplotlib.colors import LinearSegmentedColormap, to_rgb
+
+    color = CONDITION_COLORS.get(color, color)
+    if n == 1:
+        return [to_rgb(color)]
+    cmap = LinearSegmentedColormap.from_list(
+        "shades", [lighten(color, light), color, darken(color, dark)])
+    return [tuple(float(v) for v in cmap(t)[:3]) for t in np.linspace(0, 1, n)]
+
+
 def palette_for(conditions):
     """Return {condition: colour} for the given conditions.
 
