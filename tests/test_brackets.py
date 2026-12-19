@@ -10,6 +10,9 @@ import pytest  # noqa: E402
 
 import thesisplot as tp  # noqa: E402
 
+# groups "A", "B", "C" are not in the colour scheme -> all accent (expected)
+pytestmark = pytest.mark.filterwarnings("ignore:.*colour scheme")
+
 
 @pytest.fixture
 def ax():

@@ -8,7 +8,8 @@ from matplotlib import cbook
 from matplotlib.collections import LineCollection
 from scipy import stats as _st
 
-from .palettes import DIVERGING, SEQUENTIAL, lighten, palette_for, shades
+from .palettes import (DEFAULT_CYCLE, DIVERGING, SEQUENTIAL, lighten,
+                       palette_for, shades)
 from .stats import get_stars, holm, paired_analysis, statistical_analysis
 
 
@@ -555,10 +556,13 @@ def stacked_bar(
 
     Colours of the categories (first category = bottom / left = lightest):
       colors="shades"   each bar in shades of its own condition colour
-                        (`palette` or palette_for(order)); legend in greys.
-      colors="single"   all bars in shades of `base_color` (a colour or a
-                        condition name; default: the first condition's colour).
-      colors="distinct" Okabe-Ito colour per category (palette_for).
+                        (`palette` or palette_for(order): scheme colour, or
+                        the accent colour for conditions not in the scheme);
+                        legend in greys.
+      colors="single"   all bars in shades of `base_color` (a colour, a
+                        condition name or "accent"; default: the first
+                        condition's colour).
+      colors="distinct" Okabe-Ito colour per category (DEFAULT_CYCLE).
       colors=<name>     any matplotlib / seaborn colormap, e.g. "viridis".
       colors=<dict>     {category: colour}.
 
@@ -600,7 +604,10 @@ def stacked_bar(
         cats = shades(base, k)
         bar_cols, leg_cols = {g: cats for g in order}, cats
     elif colors == "distinct":
-        cats = list(palette_for(hue_order).values())
+        if k > len(DEFAULT_CYCLE):
+            raise ValueError(f'colors="distinct" supports at most '
+                             f"{len(DEFAULT_CYCLE)} categories, not {k}.")
+        cats = DEFAULT_CYCLE[:k]
         bar_cols, leg_cols = {g: cats for g in order}, cats
     else:  # colormap name
         cats = sns.color_palette(colors, k)

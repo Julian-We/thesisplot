@@ -1,8 +1,8 @@
 # thesisplot
 
 One figure style for all thesis repositories: Arial, sizes for an 11 pt
-thesis, fixed colours per condition, plot helpers, shared statistics with
-significance brackets, PDF + SVG export.
+thesis, fixed colours per condition (from the colour-scheme gist), plot
+helpers, shared statistics with significance brackets, PDF + SVG export.
 
 ## Install
 
@@ -38,6 +38,36 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 ```
+
+## Colours
+
+The colour scheme lives in a GitHub gist (`pth_colorscheme.json`): an
+`accent` colour plus one colour per condition, e.g.
+
+```json
+{"accent": "#9C3D1E", "control": "#888888", "tdrd7aKD": "#379acc"}
+```
+
+- **Where the colours come from:** at `import thesisplot` the gist is fetched
+  (2 s timeout). Without internet, the copy stored in the package is used
+  (`thesisplot/colorscheme.json`; refreshed from the gist at every
+  `pip install` / `pip install -U`). `tp.SCHEME_SOURCE` is `"gist"` or
+  `"stored"`. `THESISPLOT_OFFLINE=1` skips the fetch and always uses the stored
+  copy – use it for final figures so they are exactly reproducible.
+- **Conditions in the scheme** get their colour. Names are matched ignoring
+  case, spaces, `-` and `_` ("Control", "Tdrd7a KD", …); aliases such as
+  `ctrl` → `control` are in `palettes.ALIASES`.
+- **Everything else** – conditions not in the scheme and single series
+  (no `hue`) – is drawn in the **accent** colour. When two or more
+  conditions in one plot fall back to accent (they would look identical),
+  a warning is shown; pass `palette={...}` or add them to the gist.
+- `tp.color_for(name)`, `tp.ACCENT`, `tp.CONDITION_COLORS`, `tp.shades(color, n)`
+  (`color` may be a condition name or `"accent"`).
+- Okabe-Ito (`tp.OKABE_ITO`) is used for distinct categories
+  (`stacked_bar(colors="distinct")`).
+
+The gist must be valid JSON for other tools; thesisplot tolerates a trailing
+comma.
 
 ## Plot types
 
@@ -150,8 +180,8 @@ Category colours (`colors=`), first category lightest:
 
 | `colors=` | Colours |
 |---|---|
-| `"shades"` (default) | each bar in shades of its own condition colour; legend in greys |
-| `"single"` | all bars in shades of `base_color` (colour or condition name; default first condition's colour) |
+| `"shades"` (default) | each bar in shades of its own condition colour (accent for conditions not in the scheme); legend in greys |
+| `"single"` | all bars in shades of `base_color` (colour, condition name or `"accent"`; default first condition's colour) |
 | `"distinct"` | Okabe-Ito colour per category |
 | colormap name | e.g. `"viridis"`, `"mako"` |
 | dict | `{category: colour}` |
@@ -234,9 +264,8 @@ assembled figure in LaTeX without scaling (`\includegraphics{fig.pdf}`, no
   (`tp.use()` warns if it is missing).
 - Check embedded fonts: `pdffonts figures/my_figure.pdf` should list
   Arial as TrueType, embedded.
-- Fill in `CONDITION_COLORS` in `thesisplot/palettes.py` (still empty: until
-  then colours follow the order of the conditions and can differ between
-  figures).
+- For final figures set `THESISPLOT_OFFLINE=1`, so the colours come from the
+  installed copy and cannot change when the gist changes (see Colours).
 - For plots with very many points, use `rasterize_points=True`
   (`dist_strip`, `scatter_reg`) or `rasterized=True` (`heatmap`).
 

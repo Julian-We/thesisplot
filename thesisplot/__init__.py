@@ -14,7 +14,8 @@ from matplotlib import font_manager
 from . import palettes, plots, sizes, stats
 from .io import save
 from .stats import get_stars, holm, paired_analysis, statistical_analysis
-from .palettes import CONDITION_COLORS, OKABE_ITO, lighten, palette_for, shades
+from .palettes import (ACCENT, CONDITION_COLORS, OKABE_ITO, SCHEME_SOURCE,
+                       color_for, lighten, palette_for, shades)
 from .plots import (add_brackets, dist_strip, heatmap, line_mean_sd, paired_lines,
                     rotate_xticklabels, scatter_reg, stacked_bar,
                     strip_mean_sd)
@@ -42,6 +43,6 @@ __all__ = [
     "scatter_reg", "stacked_bar", "shades", "add_brackets",
     "rotate_xticklabels", "palette_for",
     "lighten",
-    "CONDITION_COLORS", "OKABE_ITO", "palettes", "plots", "sizes",
+    "CONDITION_COLORS", "OKABE_ITO", "ACCENT", "SCHEME_SOURCE", "color_for", "palettes", "plots", "sizes",
     "stats", "statistical_analysis", "paired_analysis", "holm", "get_stars",
 ]

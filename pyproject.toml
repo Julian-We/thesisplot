@@ -22,4 +22,4 @@ dev = ["pytest"]
 packages = ["thesisplot"]
 
 [tool.setuptools.package-data]
-thesisplot = ["*.mplstyle"]
+thesisplot = ["*.mplstyle", "*.json"]
