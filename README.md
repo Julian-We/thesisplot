@@ -30,6 +30,19 @@ tp.save(fig, "my_figure")      # figures/my_figure.pdf and .svg
 
 Without the helpers, `plt.style.use("thesisplot.thesis")` applies the style only.
 
+Call `tp.use()` **before** creating the figure, and save with `tp.save()`, not
+`fig.savefig()`:
+
+- `tp.save()` always embeds TrueType fonts in the PDF and writes SVG text as
+  editable text (not curves), whatever the current rcParams are.
+- It refuses to save when any text would not be in Arial. The `ValueError`
+  lists that text. The usual cause is that the style was not active when the
+  figure was made: `tp.use()` was missing, or the style was reset afterwards
+  with `plt.rcdefaults()`, `plt.style.use("default")`, etc.
+  `check_fonts=False` saves anyway.
+- `fig.savefig()` with the style not active gives what Illustrator shows as
+  *DejaVu Sans*, and SVGs with outlined text.
+
 In scripts that only save figures, select the Agg backend before importing
 pyplot; the macOS screen backend rounds the figure size down to 0.01 in:
 
@@ -250,6 +263,17 @@ notes, drawn) for the figure legend and methods. See `examples/add_brackets.py`.
 
 Change them in `thesisplot/thesis.mplstyle`.
 
+Math text (`$...$`) is also set in Arial, e.g. for italic gene names:
+
+```python
+ax.set_title(r"$\it{tdrd7a}$ KD")                    # Arial Italic
+ax.set_ylabel(r"$\mathbfit{nanos3}$ intensity (a.u.)")  # Arial Bold Italic (bold labels)
+ax.set_ylabel(r"Area ($\mu$m$^2$)")
+```
+
+Symbols that Arial lacks fall back to matplotlib's math font, and `tp.save()`
+then refuses to save the figure.
+
 ## Panel sizes and Illustrator
 
 Make each panel at its final size in cm (`figsize=(tp.cm(w), tp.cm(h))`),
@@ -263,7 +287,7 @@ assembled figure in LaTeX without scaling (`\includegraphics{fig.pdf}`, no
 - Arial must be installed on the computer that makes the figures
   (`tp.use()` warns if it is missing).
 - Check embedded fonts: `pdffonts figures/my_figure.pdf` should list
-  Arial as TrueType, embedded.
+  Arial as TrueType, embedded (`tp.save()` already refuses other fonts).
 - For final figures set `THESISPLOT_OFFLINE=1`, so the colours come from the
   installed copy and cannot change when the gist changes (see Colours).
 - For plots with very many points, use `rasterize_points=True`
